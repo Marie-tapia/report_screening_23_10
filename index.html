@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rapport de Comparaison des Prompts - Revues Systématiques de Littérature</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            margin: 20px auto;
+            display: block;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .download-btn:active {
+            transform: translateY(0);
+        }
+
+        .section {
+            margin-bottom: 50px;
+        }
+
+        .section-title {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .subsection-title {
+            color: #764ba2;
+            font-size: 1.5em;
+            margin: 30px 0 15px 0;
+        }
+
+        .intro-text {
+            background: #f8f9fa;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 30px;
+            border-radius: 5px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            font-size: 0.85em;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 6px;
+            text-align: center;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75em;
+            letter-spacing: 0.5px;
+        }
+
+        th.prompt1-header {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #333;
+        }
+
+        td {
+            padding: 10px 6px;
+            border-bottom: 1px solid #e0e0e0;
+            text-align: center;
+        }
+
+        td:first-child {
+            text-align: left;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .metric-value {
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 5px;
+            display: inline-block;
+            min-width: 42px;
+        }
+
+        .high-value {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .medium-value {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .low-value {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .slr-name {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .comparison-box {
+            background: #e8eaf6;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .highlight {
+            background: #fffbcc;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 20px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-color {
+            width: 30px;
+            height: 20px;
+            border-radius: 5px;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .prompt1-col {
+            background: #fffef0 !important;
+        }
+
+        .prompt1-row {
+            background: #fff9e6 !important;
+            font-weight: 600;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .download-btn {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Rapport de Comparaison des Prompts</h1>
+            <p>Analyse des performances pour le screening d'articles scientifiques</p>
+        </div>
+
+        <button class="download-btn" onclick="downloadPDF()">
+            📥 Télécharger le rapport en PDF
+        </button>
+
+        <div class="content" id="content">
+            
+            <!-- Introduction -->
+            <div class="section">
+                <h2 class="section-title">📋 Introduction</h2>
+                <div class="intro-text">
+                    <p><strong>Objectif :</strong> Ce rapport compare les performances de différents prompts et modèles d'IA pour le screening automatique d'articles scientifiques dans le cadre de revues systématiques de littérature (SLR).</p>
+                    <br>
+                    <p><strong>Modèles comparés :</strong></p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li><strong>Symbolic :</strong> Approche basée sur des règles symboliques</li>
+                        <li><strong>ML :</strong> Modèle de Machine Learning</li>
+                        <li><strong>GPT-4o :</strong> Modèle GPT-4 optimisé</li>
+                        <li><strong>QWEN 3.0 :</strong> Modèle QWEN de dernière génération</li>
+                        <li><strong>Prompt Canada (sur QWEN) :</strong> Prompt optimisé développé par l'équipe canadienne</li>
+                        <li><strong>Prompt 1 (Hermès Mistral) :</strong> Votre prompt de référence testé sur les 7 SLR communes</li>
+                    </ul>
+                    <br>
+                    <p><strong>Métriques :</strong></p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li><strong>TPR (True Positive Rate / Sensibilité) :</strong> Proportion d'articles pertinents correctement identifiés</li>
+                        <li><strong>TNR (True Negative Rate / Spécificité) :</strong> Proportion d'articles non pertinents correctement rejetés</li>
+                        <li><strong>Score F1 Harmonique :</strong> Moyenne harmonique de TPR et TNR pour évaluer l'équilibre global</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Tableau complet des résultats du collègue -->
+            <div class="section">
+                <h2 class="section-title">📊 Tableau 1 : Résultats complets (16 SLR)</h2>
+                <p style="margin-bottom: 20px;"><em>Ce tableau présente les résultats de toutes les revues systématiques testées avec différents modèles.</em></p>
+                
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color high-value"></div>
+                        <span>Performance élevée (≥ 0.70)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color medium-value"></div>
+                        <span>Performance moyenne (0.40-0.69)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color low-value"></div>
+                        <span>Performance faible (< 0.40)</span>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th rowspan="2">SLR</th>
+                                <th rowspan="2">Taille</th>
+                                <th colspan="2">Symbolic</th>
+                                <th colspan="2">ML</th>
+                                <th colspan="2">GPT-4o</th>
+                                <th colspan="2">QWEN 3.0</th>
+                                <th colspan="2">Prompt Canada</th>
+                                <th colspan="2">Hermès mistral</th>
+                            </tr>
+                            <tr>
+                                <th>TPR</th>
+                                <th>TNR</th>
+                                <th>TPR</th>
+                                <th>TNR</th>
+                                <th>TPR</th>
+                                <th>TNR</th>
+                                <th>TPR</th>
+                                <th>TNR</th>
+                                <th>TPR</th>
+                                <th>TNR</th>
+                                <th>TPR</th>
+                                <th>TNR</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableau1-body">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tableau des 7 SLR communes AVEC Prompt 1 -->
+            <div class="section">
+                <h2 class="section-title">🔗 Tableau 2 : Comparaison sur les 7 SLR communes (avec Prompt 1 - Hermès Mistral)</h2>
+                <p style="margin-bottom: 20px;"><em>Ce tableau se concentre sur les 7 revues systématiques testées par les deux équipes, <strong>incluant maintenant vos résultats complets du Prompt 1 (Hermès Mistral)</strong> avec TPR et TNR calculés.</em></p>
+                
+                <div class="comparison-box">
+                    <strong>🎯 SLR communes :</strong> PCL_EL, REVIEW_RESORBABLE_POLYCAPROLACTONE_EL, WHEELCHAIR_BS, DIA_LARM_BS, SOTA_ICD_BS, SOTA_RM_GH, LUNG_CANCER_LB
+                    <br><br>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th rowspan="2">SLR</th>
+                                <th rowspan="2">Taille</th>
+                                <th colspan="2">Symbolic</th>
+                                <th colspan="2">ML</th>
+                                <th colspan="2">GPT-4o</th>
+                                <th colspan="2" class="prompt1-header">QWEN 3.0</th>
+                                <th colspan="2">Prompt Canada</th>
+                                <th colspan="2" class="prompt1-header"> Prompt 1 (Hermès Mistral)</th>
+                            </tr>
+                            <tr>
+                                <th>TPR</th>
+                                <th>TNR</th>
+                                <th>TPR</th>
+                                <th>TNR</th>
+                                <th>TPR</th>
+                                <th>TNR</th>
+                                <th class="prompt1-header">TPR</th>
+                                <th class="prompt1-header">TNR</th>
+                                <th>TPR</th>
+                                <th>TNR</th>
+                                <th class="prompt1-header">TPR</th>
+                                <th class="prompt1-header">TNR</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableau2-body">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tableau des moyennes comparées -->
+            <div class="section">
+                <h2 class="section-title">📈 Tableau 3 : Moyennes sur les 7 SLR communes (avec Prompt 1 - Hermès Mistral)</h2>
+                <p style="margin-bottom: 20px;"><em>Ce tableau présente les performances moyennes de chaque modèle calculées sur les 7 SLR communes, <strong>incluant votre Prompt 1 avec TPR et TNR complets</strong>.</em></p>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Modèle / Prompt</th>
+                                <th>TPR Moyen</th>
+                                <th>TNR Moyen</th>
+                                <th>Score F1 Harmonique</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableau3-body">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="comparison-box" style="margin-top: 30px;">
+                    <h3 style="margin-bottom: 15px; color: #667eea;">🏆 Analyse détaillée des résultats</h3>
+                    <div id="analyse-resultats"></div>
+                </div>
+            </div>
+
+            <!-- Section QWEN 3.0 sur 16 SLR -->
+            <div class="section">
+                    <h2 class="section-title">📊 Bonus : Performance QWEN 3.0 sur l'ensemble des 15 SLR</h2>
+                    <p style="margin-bottom: 20px;"><em>Pour comparaison, voici les performances moyennes de QWEN 3.0 calculées sur <strong>l'ensemble des 15 SLR testées</strong>.</em></p>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">TPR Moyen</div>
+                            <div class="stat-value">0.82</div>
+                            <div class="stat-percentage">81.53%</div>
+                        </div>
+    
+                        <div class="stat-card">
+                            <div class="stat-label">TNR Moyen</div>
+                            <div class="stat-value">0.46</div>
+                            <div class="stat-percentage">46.07%</div>
+                        </div>
+    
+                        <div class="stat-card">
+                            <div class="stat-label">Score F1 Harmonique</div>
+                            <div class="stat-value">0.59</div>
+                            <div class="stat-percentage">58.87%</div>
+                        </div>
+                    </div>
+    
+                    <div class="comparison-box">
+                        <h3 style="margin-bottom: 15px; color: #667eea;">💡 Interprétation</h3>
+                        <ul style="margin-left: 20px; line-height: 1.8;">
+                            <li><strong>TPR très élevé (81.53%)</strong> - QWEN 3.0 excelle à identifier les articles pertinents sur un large éventail de domaines</li>
+                            <li><strong>TNR modéré (46.07%)</strong> - Génère plus de faux positifs, nécessitant une vérification manuelle supplémentaire</li>
+                            <li><strong>Profil optimal pour les revues systématiques</strong> où manquer un article pertinent est plus coûteux que d'examiner quelques articles supplémentaires</li>
+                            <li>Performance constante sur 15 SLR différentes couvrant divers domaines médicaux</li>
+                        </ul>
+                    </div>
+                </div>
+
+            <!-- Conclusion -->
+            <div class="section">
+                <h2 class="section-title">💡 Conclusions et Recommandations</h2>
+                <div class="intro-text">
+                    <p><strong>Points clés :</strong></p>
+                    <ul style="margin-left: 20px; margin-top: 10px; line-height: 2;">
+                        <li>Le choix du prompt et du modèle a un <span class="highlight">impact significatif</span> sur les performances de screening</li>
+                        <li>Un <strong>équilibre</strong> entre TPR et TNR est crucial pour minimiser les faux négatifs tout en réduisant la charge de travail</li>
+                        <li>Les performances varient selon le <strong>domaine</strong> et la <strong>complexité</strong> de la revue systématique</li>
+                        <li>Une validation manuelle reste nécessaire, surtout pour les articles à la limite de l'inclusion</li>
+                        <li>Le <strong>Prompt 1 (Hermès Mistral)</strong> montre d'excellentes performances en sensibilité (TPR moyen: <strong>0.75</strong>), avec un bon équilibre global</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <p>Rapport généré le <span id="date"></span></p>
+            <p>© 2025 - Analyse comparative des prompts pour revues systématiques</p>
+        </div>
+    </div>
+
+    <script>
+        // Données complètes avec Prompt 1 (Hermès Mistral) incluant TPR et TNR calculés
+        const donnees = [
+            {name: 'BBRAUN_JD_processed', size: 8, symbolic: [0.6, 0.66], ml: [0.6, 0.66], gpt4o: [1.0, 0.33], qwen: [null, null], canada: [0.8, 0.0], prompt1: [null, null], common: false},
+            {name: 'CICATRYL_SOTA_SD_processed', size: 147, symbolic: [0.24, 0.76], ml: [0.24, 0.82], gpt4o: [0.9, 0.68], qwen: [0.87, 0.5], canada: [0.49, 0.5], prompt1: [null, null], common: false},
+            {name: 'CLINICAL_DATA_RM_GM_processed', size: 25, symbolic: [1.0, 0.22], ml: [1.0, 0.43], gpt4o: [1.0, 0.0], qwen: [1.0, 0.17], canada: [0.5, 0.4], prompt1: [null, null], common: false},
+            {name: 'DIA_LARM_BS_processed', size: 141, symbolic: [0.78, 0.37], ml: [0.72, 0.4], gpt4o: [0.17, 0.85], qwen: [0.72, 0.62], canada: [0.6, 0.5], prompt1: [0.83, 0.44], common: true},
+            {name: 'LUNG_CANCER_LB_processed', size: 218, symbolic: [0.62, 0.64], ml: [0.65, 0.55], gpt4o: [0.94, 0.63], qwen: [0.96, 0.62], canada: [0.5, 0.63], prompt1: [0.97, 0.70], common: true},
+            {name: 'PCL_EL_processed', size: 215, symbolic: [0.14, 0.94], ml: [0.38, 0.63], gpt4o: [0.28, 0.9], qwen: [0.48, 0.77], canada: [0.31, 0.78], prompt1: [0.75, 0.75], common: true},
+            {name: 'REVIEW_HRV_ACIDOSE_AW_processed', size: 801, symbolic: [0.98, 0.54], ml: [1.0, 0.30], gpt4o: [1.0, 0.59], qwen: [1.0, 0.36], canada: [0.64, 0.34], prompt1: [null, null], common: false},
+            {name: 'REVIEW_RESORBABLE_POLYCAPROLACTONE_EL__processed', size: 185, symbolic: [0.18, 0.92], ml: [0.54, 0.33], gpt4o: [0.98, 0.57], qwen: [0.91, 0.44], canada: [0.63, 0.48], prompt1: [0.71, 0.57], common: true},
+            {name: 'REVIEW_SLEEPINESS_AW_processed', size: 20, symbolic: [0.14, 0.5], ml: [0.14, 0.5], gpt4o: [0, 1], qwen: [0.28, 0.66], canada: [0.21, 0.83], prompt1: [null, null], common: false},
+            {name: 'SOTA_ICD_BS_processed', size: 6, symbolic: [0.75, 0.5], ml: [0.75, 0.5], gpt4o: [0.75, 0.5], qwen: [0.75, 0], canada: [0.25, 0.0], prompt1: [0.50, 0.0], common: true},
+            {name: 'SOTA_ICD_COMPR_BS_processed', size: 33, symbolic: [0.46, 0.6], ml: [0.9, 0.45], gpt4o: [1.0, 0], qwen: [0.77, 0.25], canada: [0.77, 0.35], prompt1: [null, null], common: false},
+            {name: 'SOTA_RM_GH_processed', size: 172, symbolic: [0.59, 0.7], ml: [0.9, 0.43], gpt4o: [1.0, 0.01], qwen: [1.0, 0.2], canada: [0.77, 0.3], prompt1: [1.0, 0.29], common: true},
+            {name: 'Spring_thread_LW_processed', size: 217, symbolic: [0.7, 0.77], ml: [0.94, 0.56], gpt4o: [0.96, 0.57], qwen: [0.94, 0.55], canada: [0.44, 0.58], prompt1: [null, null], common: false},
+            {name: 'Tachy_SOTA_LW_processed', size: 367, symbolic: [0.85, 0.67], ml: [0.84, 0.69], gpt4o: [0.73, 0.75], qwen: [0.78, 0.73], canada: [0.28, 0.66], prompt1: [null, null], common: false},
+            {name: 'Teranga_2023_-_LW_processed', size: 367, symbolic: [0.85, 0.67], ml: [0.84, 0.69], gpt4o: [0.76, 0.77], qwen: [0.77, 0.73], canada: [0.35, 0.68], prompt1: [null, null], common: false},
+            {name: 'WHEELCHAIR_BS_processed', size: 51, symbolic: [0.5, 0.85], ml: [0.92, 0.49], gpt4o: [0.92, 0.05], qwen: [1.0, 0.31], canada: [0.83, 0.0], prompt1: [0.50, 0.69], common: true}
+        ];
+
+        function getColorClass(value) {
+            if (value === null || value === undefined) return '';
+            if (value >= 0.70) return 'high-value';
+            if (value >= 0.40) return 'medium-value';
+            return 'low-value';
+        }
+
+        function formatValue(value) {
+            if (value === null || value === undefined) return '-';
+            return value.toFixed(2);
+        }
+
+        function createTableRow(data) {
+            let row = `
+                <tr>
+                    <td class="slr-name">${data.name.replace('_processed', '').replace('__', '_')}</td>
+                    <td>${data.size}</td>
+                    <td><span class="metric-value ${getColorClass(data.symbolic[0])}">${formatValue(data.symbolic[0])}</span></td>
+                    <td><span class="metric-value ${getColorClass(data.symbolic[1])}">${formatValue(data.symbolic[1])}</span></td>
+                    <td><span class="metric-value ${getColorClass(data.ml[0])}">${formatValue(data.ml[0])}</span></td>
+                    <td><span class="metric-value ${getColorClass(data.ml[1])}">${formatValue(data.ml[1])}</span></td>
+                    <td><span class="metric-value ${getColorClass(data.gpt4o[0])}">${formatValue(data.gpt4o[0])}</span></td>
+                    <td><span class="metric-value ${getColorClass(data.gpt4o[1])}">${formatValue(data.gpt4o[1])}</span></td>
+                    <td><span class="metric-value ${getColorClass(data.qwen[0])}">${formatValue(data.qwen[0])}</span></td>
+                    <td><span class="metric-value ${getColorClass(data.qwen[1])}">${formatValue(data.qwen[1])}</span></td>
+                    <td><span class="metric-value ${getColorClass(data.canada[0])}">${formatValue(data.canada[0])}</span></td>
+                    <td><span class="metric-value ${getColorClass(data.canada[1])}">${formatValue(data.canada[1])}</span></td>
+                    <td><span class="metric-value ${getColorClass(data.prompt1[0])}">${formatValue(data.prompt1[0])}</span></td>
+                    <td><span class="metric-value ${getColorClass(data.prompt1[1])}">${formatValue(data.prompt1[1])}</span></td>
+            `;
+            
+            
+            row += `</tr>`;
+            return row;
+        }
+
+        // Remplir tableau 1 (toutes les SLR)
+        const tbody1 = document.getElementById('tableau1-body');
+        donnees.forEach(data => {
+            tbody1.innerHTML += createTableRow(data, false);
+        });
+
+        // Remplir tableau 2 (SLR communes avec Prompt 1)
+        const tbody2 = document.getElementById('tableau2-body');
+        const communesSLR = donnees.filter(d => d.common);
+        communesSLR.forEach(data => {
+            tbody2.innerHTML += createTableRow(data, true);
+        });
+
+        // Calculer et remplir tableau 3 (moyennes)
+        function calculerMoyennes(slrs) {
+            const results = {
+                symbolic: [0, 0],
+                ml: [0, 0],
+                gpt4o: [0, 0],
+                qwen: [0, 0],
+                canada: [0, 0],
+                prompt1: [0, 0]
+            };
+
+            const counts = {
+                symbolic: [0, 0],
+                ml: [0, 0],
+                gpt4o: [0, 0],
+                qwen: [0, 0],
+                canada: [0, 0],
+                prompt1: [0, 0]
+            };
+
+            slrs.forEach(slr => {
+                ['symbolic', 'ml', 'gpt4o', 'qwen', 'canada', 'prompt1'].forEach(model => {
+                    if (slr[model][0] !== null) {
+                        results[model][0] += slr[model][0];
+                        counts[model][0]++;
+                    }
+                    if (slr[model][1] !== null) {
+                        results[model][1] += slr[model][1];
+                        counts[model][1]++;
+                    }
+                });
+            });
+
+            Object.keys(results).forEach(model => {
+                results[model][0] = counts[model][0] > 0 ? results[model][0] / counts[model][0] : null;
+                results[model][1] = counts[model][1] > 0 ? results[model][1] / counts[model][1] : null;
+            });
+
+            return results;
+        }
+
+        function calculerF1Harmonique(tpr, tnr) {
+            if (tpr === null || tnr === null || (tpr + tnr) === 0) return null;
+            return 2 * (tpr * tnr) / (tpr + tnr);
+        }
+
+        const moyennes = calculerMoyennes(communesSLR);
+        const tbody3 = document.getElementById('tableau3-body');
+
+        const modeles = [
+            {name: 'Symbolic', key: 'symbolic'},
+            {name: 'Machine Learning', key: 'ml'},
+            {name: 'GPT-4o', key: 'gpt4o'},
+            {name: 'QWEN 3.0', key: 'qwen'},
+            {name: 'Prompt Canada (QWEN)', key: 'canada'},
+            {name: 'Prompt 1 (Hermès Mistral)', key: 'prompt1', highlight: true}
+        ];
+
+        let bestF1 = 0;
+        let bestModel = '';
+        let bestTPR = 0;
+        let bestTPRModel = '';
+        let bestTNR = 0;
+        let bestTNRModel = '';
+
+        modeles.forEach(model => {
+            const tpr = moyennes[model.key][0];
+            const tnr = moyennes[model.key][1];
+            const f1 = calculerF1Harmonique(tpr, tnr);
+            
+            if (f1 !== null && f1 > bestF1) {
+                bestF1 = f1;
+                bestModel = model.name;
+            }
+
+            if (tpr !== null && tpr > bestTPR) {
+                bestTPR = tpr;
+                bestTPRModel = model.name;
+            }
+
+            if (tnr !== null && tnr > bestTNR) {
+                bestTNR = tnr;
+                bestTNRModel = model.name;
+            }
+
+            const rowClass = model.highlight ? 'prompt1-row' : '';
+
+            tbody3.innerHTML += `
+                <tr class="${rowClass}">
+                    <td><strong>${model.name}</strong></td>
+                    <td><span class="metric-value ${getColorClass(tpr)}">${formatValue(tpr)}</span></td>
+                    <td><span class="metric-value ${getColorClass(tnr)}">${formatValue(tnr)}</span></td>
+                    <td><span class="metric-value ${getColorClass(f1)}">${formatValue(f1)}</span></td>
+                </tr>
+            `;
+        });
+
+        // Analyse des résultats
+        const prompt1TPR = moyennes.prompt1[0];
+        const prompt1TNR = moyennes.prompt1[1];
+        const prompt1F1 = calculerF1Harmonique(prompt1TPR, prompt1TNR);
+
+        document.getElementById('analyse-resultats').innerHTML = `
+            <p><strong>🥇 Meilleur Score F1 (Équilibre) :</strong> <span class="highlight">${bestModel}</span> avec ${bestF1.toFixed(3)}</p>
+            <p><strong>🎯 Meilleur TPR moyen (Sensibilité) :</strong> <span class="highlight">${bestTPRModel}</span> avec ${bestTPR.toFixed(3)}</p>
+            <p><strong>🛡️ Meilleur TNR moyen (Spécificité) :</strong> <span class="highlight">${bestTNRModel}</span> avec ${bestTNR.toFixed(3)}</p>
+        `;
+
+        // Date actuelle
+        document.getElementById('date').textContent = new Date().toLocaleDateString('fr-FR', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+
+        // Fonction de téléchargement PDF améliorée
+        function downloadPDF() {
+            const element = document.getElementById('content');
+            
+            // Sauvegarder les styles originaux
+            const originalOverflow = element.style.overflow;
+            const tables = element.querySelectorAll('table');
+            const originalTableSizes = [];
+            
+            // Ajuster temporairement pour le PDF
+            element.style.overflow = 'visible';
+            tables.forEach((table, index) => {
+                originalTableSizes[index] = table.style.fontSize;
+                table.style.fontSize = '8px'; // Réduire la taille pour tout voir
+            });
+            
+            const opt = {
+                margin: [10, 10, 10, 10],
+                filename: 'rapport_comparaison_prompts.pdf',
+                image: { type: 'jpeg', quality: 0.95 },
+                html2canvas: { 
+                    scale: 2,
+                    useCORS: true,
+                    logging: false,
+                    windowWidth: 1400,
+                    windowHeight: element.scrollHeight
+                },
+                jsPDF: { 
+                    unit: 'mm', 
+                    format: 'a3', // Format A3 pour plus d'espace
+                    orientation: 'landscape' // Paysage pour les tableaux larges
+                },
+                pagebreak: { 
+                    mode: ['avoid-all', 'css', 'legacy'],
+                    before: '.section'
+                }
+            };
+            
+            html2pdf().set(opt).from(element).save().then(() => {
+                // Restaurer les styles originaux
+                element.style.overflow = originalOverflow;
+                tables.forEach((table, index) => {
+                    table.style.fontSize = originalTableSizes[index];
+                });
+            });
+        }
+    </script>
+</body>
+</html>
